@@ -78,8 +78,12 @@ class StaffUserPolicy
         ]);
     }
 
-    public function unlock(StaffUser $user): bool
+    /**
+     * Determine whether the user can unlock the given staff account.
+     */
+    public function unlock(StaffUser $user, StaffUser $userToUnlock): bool
     {
-        return $user->role === 'owner';
+        return $user->role === 'owner'
+            && $user->tenant_id === $userToUnlock->tenant_id;
     }
 }
