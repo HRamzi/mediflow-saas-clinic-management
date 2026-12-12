@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\StaffUser;
+use App\Models\Clinic;
+use App\Models\Tenant;
 use Database\Seeders\ClinicSeeder;
 use Database\Seeders\StaffUserSeeder;
 use Database\Seeders\TenantSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 /**
@@ -164,5 +167,100 @@ class AccountLockoutTest extends TestCase
         $lockedUser->refresh();
 
         $this->assertFalse($lockedUser->is_active);
+    }
+
+
+    /**
+     * Verify that an owner cannot unlock a staff member
+     *
+     * Process:
+     * 1. Create a second tenant with a clinic and a locked receptionist.
+     * 2. Authenticate as the first tenant's owner.
+     * 3. Try to unlock the other tenant's receptionist.
+     *
+     * Expected Result:
+     * - HTTP 404: the other tenant's staff is invisible.
+     * - The account stays locked.
+     *
+     * @return void
+     */
+    public function test_owner_cannot_unlock_staff_from_another_tenant(): void
+    {
+        // Arrange — Karim, owner of Clinique Benali (from the seeders)
+        $karim = StaffUser::withoutGlobalScopes()
+            ->where('email', 'karim@cliniquebenali.dz')
+            ->first();
+
+        // Arrange — a second tenant (the seeders only create Benali)
+        $amina = Tenant::create([
+            'name'              => 'Clinique Amina',
+            'owner_name'        => 'Dr. Amina Haddad',
+            'email'             => 'contact@cliniqueamina.dz',
+            'phone'             => '+213660000000',
+            'country'           => 'Algeria',
+            'status'            => 'active',
+            'subscription_plan' => 'professional',
+        ]);
+
+        $aminaClinic = Clinic::create([
+            'tenant_id'                   => $amina->id,
+            'name'                        => 'Clinique Amina Algiers',
+            'city'                        => 'Algiers',
+            'address'                     => '12 Rue Krim Belkacem, Algiers',
+            'phone_number'                => '+213660000001',
+            'email'                       => 'algiers@cliniqueamina.dz',
+            'operating_hours_start'       => '08:00:00',
+            'operating_hours_end'         => '18:00:00',
+            'min_receptionists_per_shift' => 2,
+            'min_nurses_per_shift'        => 3,
+            'min_doctors_per_shift'       => 2,
+            'status'                      => 'active',
+        ]);
+
+        $yasmine = StaffUser::create([
+            'tenant_id'      => $amina->id,
+            'home_clinic_id' => $aminaClinic->id,
+            'first_name'     => 'Yasmine',
+            'last_name'      => 'Saadi',
+            'phone_number'   => '+213660000010',
+            'email'          => 'yasmine@cliniqueamina.dz',
+            'password_hash'  => Hash::make('Recep1234'),
+            'role'           => 'receptionist',
+            'is_active'      => false,
+        ]);
+
+        // Act
+        $response = $this->actingAs($karim, 'sanctum')
+            ->putJson("/api/v1/staff/users/{$yasmine->id}/unlock");
+
+        // Assert
+        $response->assertStatus(404);
+
+        $yasmine->refresh();
+        $this->assertFalse($yasmine->is_active);
+    }
+
+    /**
+     * Verify that unlocking an unknown staff id returns 404
+     * instead of crashing with 500.
+     *
+     * Expected Result:
+     * - HTTP 404 Not Found.
+     *
+     * @return void
+     */
+    public function test_unlock_unknown_staff_returns_404(): void
+    {
+        // Arrange — Karim, owner of Clinique Benali (from the seeders)
+        $karim = StaffUser::withoutGlobalScopes()
+            ->where('email', 'karim@cliniquebenali.dz')
+            ->first();
+
+        // Act
+        $response = $this->actingAs($karim, 'sanctum')
+            ->putJson("/api/v1/staff/users/00000000-0000-0000-0000-000000000000/unlock");
+
+        // Assert
+        $response->assertStatus(404);
     }
 }
