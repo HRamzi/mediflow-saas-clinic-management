@@ -25,6 +25,8 @@ use Tests\TestCase;
  * - Three failed login attempts lock an account.
  * - Owner can unlock a locked account.
  * - Receptionist cannot unlock a locked account.
+ * - Owner cannot unlock staff from another tenant (404).
+ * - Unlocking an unknown staff id returns 404.
  */
 class AccountLockoutTest extends TestCase
 {
