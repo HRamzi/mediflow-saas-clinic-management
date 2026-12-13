@@ -39,23 +39,33 @@ class StaffUserService
     }
 
     /**
+     * Get a staff user by id, within the logged-in user's tenant.
+     *
+     * @param string $staffUserId The staff user's id.
+     *
+     * @return StaffUser
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException If not found in the tenant (404).
+     */
+    public function getById(string $staffUserId): StaffUser
+    {
+        return $this->staffUserRepository->getById($staffUserId);
+    }
+
+    /**
      * Unlock a staff user account.
      *
      * This method reactivates a previously locked or
      * deactivated account by setting the is_active flag
      * back to true.
      *
-     * @param string $staffUserId The ID of the staff user to unlock.
+     * @param StaffUser $staffUser The staff user to unlock.
      *
      * @return void
      */
-    public function unlock(string $staffUserId): void
+    public function unlock(StaffUser $staffUser): void
     {
-        $user = StaffUser::withoutGlobalScopes()
-            ->where('id', $staffUserId)
-            ->first();
-
-        $user->update([
+        $staffUser->update([
             'is_active' => true,
         ]);
     }

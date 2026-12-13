@@ -66,9 +66,11 @@ class StaffUserController extends Controller
      */
     public function unlock(Request $request, string $id): JsonResponse
     {
-        $this->authorize('unlock', StaffUser::class);
+        $staffUser = $this->staffUserService->getById($id);
 
-        $this->staffUserService->unlock($id);
+        $this->authorize('unlock', $staffUser);
+
+        $this->staffUserService->unlock($staffUser);
 
         $this->auditLogService->create([
             'tenant_id'    => $request->user()->tenant_id,
