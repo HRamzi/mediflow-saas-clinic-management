@@ -25,4 +25,19 @@ class ClinicRepository
     {
         return Clinic::all();
     }
+
+    /**
+     * Find one clinic of the authenticated user's tenant, or fail with a 404.
+     *
+     * TenantScope hides other tenants' clinics, so findOrFail
+     * treats them exactly like ids that don't exist.
+     *
+     * @param string $id The clinic's UUID.
+     *
+     * @return Clinic
+     */
+    public function getById(string $id): Clinic
+    {
+        return Clinic::findOrFail($id);
+    }
 }

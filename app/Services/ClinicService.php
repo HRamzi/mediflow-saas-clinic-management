@@ -29,4 +29,16 @@ class ClinicService
     {
         return $this->clinicRepository->getAll();
     }
+
+    /**
+     * Get one clinic of the authenticated user's tenant.
+     *
+     * @param string $id The clinic's UUID.
+     *
+     * @return Clinic
+     */
+    public function getById(string $id): Clinic
+    {
+        return $this->clinicRepository->getById($id);
+    }
 }

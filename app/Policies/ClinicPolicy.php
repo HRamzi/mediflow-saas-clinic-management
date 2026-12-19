@@ -20,11 +20,14 @@ class ClinicPolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view the given clinic.
+     *
+     * TenantScope already stops other tenants at the find step;
+     * this second check holds even if that first lock is ever removed.
      */
     public function view(StaffUser $staffUser, Clinic $clinic): bool
     {
-        return false;
+        return $staffUser->tenant_id === $clinic->tenant_id;
     }
 
     /**
@@ -42,5 +45,4 @@ class ClinicPolicy
     {
         return false;
     }
-
 }

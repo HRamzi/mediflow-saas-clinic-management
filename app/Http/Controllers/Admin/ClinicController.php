@@ -53,11 +53,29 @@ class ClinicController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Show one clinic of the authenticated user's tenant.
+     *
+     * Another tenant's clinic, or an unknown id, gives a 404
+     * (TenantScope + findOrFail in the repository).
+     *
+     * Authorization:
+     * - Requires the user to pass the ClinicPolicy::view check.
+     *
+     * @param string $id The clinic's UUID.
+     *
+     * @return JsonResponse
      */
-    public function show(string $id)
+    public function show(string $id): JsonResponse
     {
-        //
+        $clinic = $this->clinicService->getById($id);
+
+        $this->authorize('view', $clinic);
+
+        return response()->json([
+            'success' => true,
+            'data'    => new ClinicResource($clinic),
+            'message' => 'Clinic retrieved successfully.',
+        ]);
     }
 
     /**
