@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Clinincs Routes
+| Clinic Routes
 |--------------------------------------------------------------------------
 |
 | Prefix inherited from:
@@ -15,9 +15,11 @@ use Illuminate\Support\Facades\Route;
 | auth:sanctum
 |
 | Endpoints:
-| - GET /clinics
-| - GET /clinics/{id}
-| - PUT /clinics/{id}
+| - GET /clinics       List the clinics of the user's tenant
+| - GET /clinics/{id}  Show one clinic
+| - PUT /clinics/{id}  Update one clinic (owner only)
+|
+| {id} must be a UUID; anything else gets a 404 before the controller.
 |
 */
 
