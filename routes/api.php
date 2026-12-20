@@ -86,6 +86,7 @@ Route::prefix('v1')
 
         require __DIR__ . '/api/v1/auth.php';
         require __DIR__ . '/api/v1/staff.php';
+        require __DIR__ . '/api/v1/clinics.php';
 
         // Future modules
         // require __DIR__ . '/api/v1/patients.php';
