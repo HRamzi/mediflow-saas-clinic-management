@@ -62,7 +62,7 @@ class StaffUserPolicyTest extends TestCase
             ->where('email', 'karim@cliniquebenali.dz')
             ->first();
 
-        $response = $this->actingAs($user, 'sanctum')
+        $response = $this->actingAsStaff($user)
             ->getJson('/api/v1/staff/users');
 
         // Assert successful response.
@@ -98,7 +98,7 @@ class StaffUserPolicyTest extends TestCase
             ->where('role', 'receptionist')
             ->first();
 
-        $response = $this->actingAs($user, 'sanctum')
+        $response = $this->actingAsStaff($user)
             ->getJson('/api/v1/staff/users');
 
         // Assert forbidden response.
