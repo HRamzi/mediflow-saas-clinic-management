@@ -120,7 +120,7 @@ class AccountLockoutTest extends TestCase
         ]);
 
         // Act
-        $response = $this->actingAs($owner, 'sanctum')
+        $response = $this->actingAsStaff($owner)
             ->putJson("/api/v1/staff/users/{$lockedUser->id}/unlock");
 
         // Assert
@@ -160,7 +160,7 @@ class AccountLockoutTest extends TestCase
         ]);
 
         // Act
-        $response = $this->actingAs($receptionist, 'sanctum')
+        $response = $this->actingAsStaff($receptionist)
             ->putJson("/api/v1/staff/users/{$lockedUser->id}/unlock");
 
         // Assert
@@ -232,7 +232,7 @@ class AccountLockoutTest extends TestCase
         ]);
 
         // Act
-        $response = $this->actingAs($karim, 'sanctum')
+        $response = $this->actingAsStaff($karim)
             ->putJson("/api/v1/staff/users/{$yasmine->id}/unlock");
 
         // Assert
@@ -259,7 +259,7 @@ class AccountLockoutTest extends TestCase
             ->first();
 
         // Act
-        $response = $this->actingAs($karim, 'sanctum')
+        $response = $this->actingAsStaff($karim)
             ->putJson("/api/v1/staff/users/00000000-0000-0000-0000-000000000000/unlock");
 
         // Assert
