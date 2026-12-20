@@ -40,4 +40,22 @@ class ClinicRepository
     {
         return Clinic::findOrFail($id);
     }
+
+    /**
+     * Save the given changes on a clinic.
+     *
+     * Only the keys present in $changes are written; every other
+     * column keeps its value.
+     *
+     * @param Clinic $clinic  The clinic to update.
+     * @param array  $changes The validated changes, column => new value.
+     *
+     * @return Clinic The same clinic, now holding the new values.
+     */
+    public function update(Clinic $clinic, array $changes): Clinic
+    {
+        $clinic->update($changes);
+
+        return $clinic;
+    }
 }

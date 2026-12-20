@@ -31,18 +31,15 @@ class ClinicPolicy
     }
 
     /**
-     * Determine whether the user can create models.
-     */
-    public function create(StaffUser $staffUser): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can update the model.
+     * Determine whether the user can update the given clinic.
+     *
+     * Only the owner may, and only for a clinic of their own tenant.
+     * TenantScope already stops other tenants at the find step;
+     * the tenant comparison is the second lock.
      */
     public function update(StaffUser $staffUser, Clinic $clinic): bool
     {
-        return false;
+        return $staffUser->role === 'owner'
+            && $staffUser->tenant_id === $clinic->tenant_id;
     }
 }
